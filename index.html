@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Volamp BI</title>
-<meta name="theme-color" content="#6B2430">
+<meta name="theme-color" id="tcol" content="#6B2430">
 <meta name="description" content="Volamp Elektrikals business dashboard">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" id="fav" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" id="touch" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Volamp BI">
 <style>
@@ -17,20 +17,42 @@
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;transition:opacity .35s}
   #splash img{width:112px;height:112px}
   #splash .bar{width:140px;height:4px;border-radius:2px;background:#f1e6e8;overflow:hidden}
-  #splash .bar i{display:block;width:40%;height:100%;background:#6B2430;animation:run 1.1s ease-in-out infinite}
+  #splash .bar i{display:block;width:40%;height:100%;background:var(--brand,#6B2430);animation:run 1.1s ease-in-out infinite}
   @keyframes run{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-  #splash p{margin:0;color:#6B2430;font-weight:600;letter-spacing:.3px}
+  #splash p{margin:0;color:var(--brand,#6B2430);font-weight:600;letter-spacing:.3px}
   #off{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#fff;color:#333;text-align:center;padding:24px}
   #off button{background:#6B2430;color:#fff;border:0;border-radius:8px;padding:10px 22px;font-size:15px}
 </style>
 </head>
 <body>
-<div id="splash"><img src="icon-192.png" alt=""><p>Volamp BI</p><div class="bar"><i></i></div></div>
+<div id="splash"><img id="splogo" src="icon-192.png" alt=""><p>Volamp BI</p><div class="bar"><i></i></div></div>
 <div id="off"><img src="icon-192.png" alt="" width="80" height="80"><b>No internet connection</b><span>Volamp BI needs the internet. Connect and try again.</span><button onclick="location.reload()">Try again</button></div>
 <script>
   // The live Volamp BI (Apps Script deployment). Every new deployment version shows here
   // automatically — the installed app never needs to be downloaded again.
   var BI_URL = 'https://script.google.com/macros/s/AKfycby_aImhiJdNf6sDK88i5wV7dQ93mFzwSeSzii3_-OP5hV3GLvxAisAgq2ZT9iKE1dfs9g/exec?app=bi';
+
+  // Festival themes: when the admin sets a theme in BI, the page tells this shell (postMessage), and the
+  // window/tab icon, the loading logo and the title-bar / status-bar colour follow it. The last theme is
+  // remembered so the next launch already opens themed. (The icon on the phone home screen or the desktop
+  // shortcut is fixed by the operating system when the app is installed and cannot be swapped from here.)
+  var THEME_COL = { xmas: '#b3261e', newyear: '#7a5c00', kite: '#0b6bb8', holi: '#a81d80', horror: '#92400e', diwali: '#9a3412', tricolour: '#0b3d91', eid: '#0f766e', cricket: '#0b5fa5', navratri: '#a21caf' };
+  function applyTheme(id) {
+    var ok = id && THEME_COL[id] ? id : '';
+    document.getElementById('fav').href = ok ? 'ico/' + ok + '-32.png' : 'favicon-32.png';
+    document.getElementById('touch').href = ok ? 'ico/' + ok + '-180.png' : 'apple-touch-icon.png';
+    document.getElementById('tcol').content = ok ? THEME_COL[ok] : '#6B2430';
+    document.getElementById('splogo').src = ok ? 'ico/' + ok + '-180.png' : 'icon-192.png';
+    document.documentElement.style.setProperty('--brand', ok ? THEME_COL[ok] : '#6B2430');
+    try { localStorage.setItem('vbi_theme', ok); } catch (e) { /* private mode */ }
+  }
+  try { applyTheme(localStorage.getItem('vbi_theme') || ''); } catch (e) { /* ignore */ }
+  window.addEventListener('message', function (ev) {
+    var d = ev.data; if (!d || d.vbi !== 'season') return;
+    var h = ''; try { h = new URL(ev.origin).hostname; } catch (e) { return; }
+    if (h !== 'script.google.com' && !/(^|\.)googleusercontent\.com$/.test(h)) return;
+    applyTheme(typeof d.id === 'string' ? d.id : '');
+  });
 
   function start() {
     if (!navigator.onLine) { document.getElementById('splash').style.display = 'none'; document.getElementById('off').style.display = 'flex'; return; }

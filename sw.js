@@ -1,7 +1,7 @@
 // Keeps only the small app shell (logo + loader) on the device so the app opens
 // instantly. Always tries the network first, so any change to these files is picked
 // up on the next open. The BI data itself always comes live from Google.
-var CACHE = 'volamp-bi-shell-v1';
+var CACHE = 'volamp-bi-shell-v2';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon-32.png'];
 
 self.addEventListener('install', function (e) {
